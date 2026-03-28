@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Do You Love Me? 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fad0c4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            padding: 30px 25px 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #ff4d6d;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .question {
+            font-size: 1.6rem;
+            margin: 20px 0 30px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            position: relative;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 14px 40px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn {
+            background: #ff4d6d;
+            color: white;
+            border: 2px solid #ff1a3f;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.05);
+            background: #ff1a3f;
+            box-shadow: 0 12px 28px rgba(255, 29, 72, 0.4);
+        }
+
+        #noBtn {
+            background: #e0e0e0;
+            color: #555;
+            border: 2px solid #ccc;
+            position: relative;
+            transition: all 0.1s ease;
+            cursor: pointer;
+        }
+
+        /* Animasi untuk tombol NO yang bergerak */
+        @keyframes shake {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(5px, -5px); }
+            50% { transform: translate(-5px, 5px); }
+            75% { transform: translate(3px, -3px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        .no-moving {
+            transition: top 0.2s ease, left 0.2s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .result {
+            margin-top: 40px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff4d6d;
+            background: rgba(255,255,240,0.9);
+            padding: 15px;
+            border-radius: 50px;
+            display: none;
+            backdrop-filter: blur(4px);
+        }
+
+        .heart {
+            font-size: 3rem;
+            animation: heartbeat 1s infinite;
+            display: inline-block;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        footer {
+            margin-top: 35px;
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        @media (max-width: 500px) {
+            .card {
+                padding: 20px 18px 30px;
+            }
+            button {
+                padding: 12px 28px;
+                font-size: 1.2rem;
+            }
+            .question {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="card">
+    <h1>💖 Do You Love Me? 💖</h1>
+    <div class="question" id="questionText">Your crush tries to reject you... but can't 😏</div>
+    <div class="buttons" id="buttonArea">
+        <button id="yesBtn">YES 💘</button>
+        <button id="noBtn">NO 👎</button>
+    </div>
+    <div class="result" id="resultMessage"></div>
+    <footer>
+        ✨ Link in bio to customize yours ✨<br>
+        📩 DM “GAME” for your own version
+    </footer>
+</div>
+
+<script>
+    (function() {
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const resultDiv = document.getElementById('resultMessage');
+        const questionDiv = document.getElementById('questionText');
+        const buttonArea = document.getElementById('buttonArea');
+
+        let noClickCount = 0;
+        let noPosition = { x: 0, y: 0 };
+        let animationFrame = null;
+        let isGameActive = true;
+
+        // Fungsi untuk menggerakkan tombol NO secara acak di dalam area buttons
+        function moveNoButton() {
+            if (!isGameActive) return;
+
+            const areaRect = buttonArea.getBoundingClientRect();
+            const noRect = noBtn.getBoundingClientRect();
+
+            // Batas gerak tombol: tetap di dalam area buttons dengan margin
+            const maxLeft = areaRect.width - noRect.width - 10;
+            const maxTop = areaRect.height - noRect.height - 10;
+
+            // Posisi acak baru
+            const randomLeft = Math.max(5, Math.min(maxLeft, Math.random() * maxLeft));
+            const randomTop = Math.max(5, Math.min(maxTop, Math.random() * maxTop));
+
+            // Terapkan posisi relatif terhadap container buttons
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = randomLeft + 'px';
+            noBtn.style.top = randomTop + 'px';
+            noBtn.classList.add('no-moving');
+
+            // Simpan posisi untuk pengecekan hover
+            noPosition = { x: randomLeft, y: randomTop };
+        }
+
+        // Fungsi untuk mengatur ulang posisi tombol NO
+        function resetNoPosition() {
+            noBtn.style.position = '';
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            noBtn.classList.remove('no-moving');
+        }
+
+        // Saat mouse mendekati NO → lari
+        function handleNoApproach(e) {
+            if (!isGameActive) return;
+
+            // Hitung jarak mouse ke tombol NO
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            const noRect = noBtn.getBoundingClientRect();
+            const centerX = noRect.left + noRect.width / 2;
+            const centerY = noRect.top + noRect.height / 2;
+            const distance = Math.hypot(mouseX - centerX, mouseY - centerY);
+
+            // Jika jarak kurang dari 80px, tombol kabur
+            if (distance < 80) {
+                moveNoButton();
+            }
+        }
+
+        // Event: gerakan mouse di area buttons (biar tombol kabur pas mau diklik)
+        buttonArea.addEventListener('mousemove', handleNoApproach);
+        // Untuk layar sentuh (HP)
+        buttonArea.addEventListener('touchmove', (e) => {
+            if (!isGameActive) return;
+            const touch = e.touches[0];
+            const fakeEvent = { clientX: touch.clientX, clientY: touch.clientY };
+            handleNoApproach(fakeEvent);
+        });
+
+        // Tombol YES diklik
+        yesBtn.addEventListener('click', () => {
+            if (!isGameActive) return;
+            isGameActive = false;
+
+            // Hapus tombol NO dari area
+            noBtn.style.display = 'none';
+            // Matikan listener gerakan
+            buttonArea.removeEventListener('mousemove', handleNoApproach);
+
+            // Animasi YES
+            yesBtn.style.transform = 'scale(1.2)';
+            setTimeout(() => { yesBtn.style.transform = ''; }, 200);
+
+            // Tampilkan pesan bahagia
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🎉 YES! 💕<br>She/He finally said YES! 💖<br><span class="heart">❤️</span> Now it’s official! <span class="heart">❤️</span>';
+            questionDiv.innerHTML = '💘 I knew it! 💘';
+            
+            // Hapus tombol YES atau ubah jadi "reset" (opsional)
+            yesBtn.disabled = true;
+            yesBtn.style.opacity = '0.6';
+            yesBtn.innerText = 'DONE ✔️';
+        });
+
+        // Tombol NO diklik → efek lucu, lalu kabur lagi
+        noBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!isGameActive) return;
+
+            noClickCount++;
+            
+            // Efek visual: sedikit getar dan ubah teks sementara
+            noBtn.style.transform = 'scale(0.95)';
+            setTimeout(() => { noBtn.style.transform = ''; }, 100);
+
+            // Ubah teks tombol NO sebentar
+            const originalText = noBtn.innerText;
+            const fakeTexts = ['Nope 🙈', 'Try again?', 'Not today 😜', 'Nice try!', 'No way!', '🤭🤭', 'Keep trying~'];
+            noBtn.innerText = fakeTexts[Math.min(noClickCount - 1, fakeTexts.length - 1)];
+            setTimeout(() => { noBtn.innerText = originalText; }, 400);
+
+            // Gerakkan tombol lebih jauh
+            moveNoButton();
+
+            // Setelah 10 kali usaha, beri hint bahwa YES tidak bisa dihindari
+            if (noClickCount === 5) {
+                questionDiv.innerHTML = '👀 The "NO" keeps moving... <br> The YES is impossible to ignore 😉';
+            }
+            if (noClickCount === 10) {
+                questionDiv.innerHTML = '✨✨ You can’t reject destiny ✨✨<br>Click YES already! 💘';
+            }
+            if (noClickCount >= 15) {
+                // Opsi: tombol NO menghilang atau langsung YES diklik otomatis
+                if (noClickCount === 15) {
+                    questionDiv.innerHTML = '💘💘 Okay, I’ll make it easier for you 💘💘';
+                }
+                if (noClickCount >= 20) {
+                    // Dramatis: tombol NO lenyap, YES langsung aktif
+                    noBtn.style.display = 'none';
+                    isGameActive = false;
+                    resultDiv.style.display = 'block';
+                    resultDiv.innerHTML = '🎉💖 You tried to say NO, but destiny says YES! 💖🎉<br><span class="heart">❤️❤️❤️</span>';
+                    questionDiv.innerHTML = '💕 YES! It was meant to be 💕';
+                    yesBtn.disabled = true;
+                    yesBtn.style.opacity = '0.6';
+                    yesBtn.innerText = 'DESTINY 💫';
+                    buttonArea.removeEventListener('mousemove', handleNoApproach);
+                }
+            }
+        });
+
+        // Reset posisi awal tombol NO (tapi biar tetap relatif normal)
+        resetNoPosition();
+
+        // Tambahkan efek gerakan tambahan untuk HP: saat tombol disentuh, langsung kabur
+        noBtn.addEventListener('touchstart', (e) => {
+            if (!isGameActive) return;
+            e.preventDefault();  // biar gak langsung terklik, tombol kabur dulu
+            moveNoButton();
+            // Simulasi klik setelah kabur (opsional)
+            setTimeout(() => {
+                const clickEvent = new MouseEvent('click', {
+                    view: window,
+                    bubbles: true,
+                    cancelable: true
+                });
+                noBtn.dispatchEvent(clickEvent);
+            }, 150);
+        });
+
+        // Inisialisasi tampilan
+        console.log('💖 Game ready! The "NO" will run away from you 😈');
+    })();
+</script>
+</body>
+</html>
